@@ -143,6 +143,11 @@
                 <i class="fa-solid fa-trash"></i>
               </button>
             </form>
+            <form method="GET" action="/chats/<%= chat._id %>">
+              <button class="action-btn edit-btn" title="Edit">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+            </form>
           </div>
           <div class="timestamp"><%= new Date(chat.created_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false}) %></div>
         </div>

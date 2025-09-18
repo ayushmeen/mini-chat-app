@@ -4,17 +4,24 @@ const path = require('path');
 const mongoose = require('mongoose');
 const Chat = require('./models/chat.js')
 const methodOverride = require('method-override');
+const expressError = require('./expresserror.js');
 
 app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "ejs");
 app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride('_method'));
 
+app.get("/chats/:id", async (req, res, next) => {
+    const chat = await Chat.findById(req.params.id);
+    if (!chat) return next(new expressError(404, "Chat not found"));
+    res.render('edit.ejs', { chat });
+})
 
 app.get('/', (req, res) => {
     res.send("root is working");
 })
 app.get('/chats/new', (req, res) => {
+    throw new expressError(404, "Chat not found");
     res.render('newChat')
 })
 app.post('/chats', async (req, res) => {
@@ -47,8 +54,13 @@ app.get('/chats', async (req, res) => {
     res.render('index', { chats });
 })
 
-app.listen(8080, () => {
-    console.log('Server is running on port 8080');
+app.use((err, req, res, next) => {
+    const { statusCode = 401, message = "Something went wrong" } = err;
+    res.status(statusCode).send(message);
+})
+
+app.listen(3000, () => {
+    console.log('Server is running on port 3000');
 })
 
 main()
@@ -56,6 +68,6 @@ main()
     .catch(err => console.log(err));
 
 async function main() {
-    await mongoose.connect('mongodb://127.0.0.1:27017/WhatsApp');
+    await mongoose.connect('mongodb://127.0.0.1:27017/fakeWhatsApp');
 
 }
